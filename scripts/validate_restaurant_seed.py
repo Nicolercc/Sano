@@ -14,6 +14,8 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+from score_restaurants import reliability_score
+
 
 PUBLIC_GRADES = {"A", "B", "C", "Pending", "Not Yet Graded"}
 TRAJECTORIES = {"improving", "stable", "declining", "volatile"}
@@ -272,9 +274,18 @@ def validate(path: Path, expected_kind: str) -> list[str]:
         if not isinstance(record, dict):
             errors.append(f"index {index}: restaurant must be an object")
             continue
-        errors.extend(
-            validate_record(record, index=index, ids=ids, expected_kind=expected_kind)
+        record_errors = validate_record(
+            record, index=index, ids=ids, expected_kind=expected_kind
         )
+        errors.extend(record_errors)
+        if expected_kind == "official" and not record_errors:
+            stored_score = record["inspectionReliabilityScore"]
+            replayed_score = reliability_score(record["inspections"])
+            if stored_score != replayed_score:
+                errors.append(
+                    f"{record['id']}: stored inspection reliability score "
+                    f"{stored_score} does not match replayed score {replayed_score}"
+                )
 
     known_ids = ids
     for record in records:
