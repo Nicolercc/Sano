@@ -3,17 +3,26 @@ import Alternatives from "@/components/Alternatives";
 import MarkerGrade from "@/components/MarkerGrade";
 import ReviewStars from "@/components/ReviewStars";
 import SanoScorePanel from "@/components/SanoScorePanel";
+import InspectionEvidence from "@/components/InspectionEvidence";
 import TrustTimeline from "@/components/TrustTimeline";
 import { buildStorySoFar, formatDate } from "@/lib/format";
 import type { Restaurant } from "@/lib/types";
 
 type RestaurantProfileProps = {
   restaurant: Restaurant;
+  source: "database" | "bundled" | "synthetic";
 };
 
 export default function RestaurantProfile({
-  restaurant
+  restaurant,
+  source
 }: RestaurantProfileProps) {
+  const synthetic = source === "synthetic";
+  const latestInspection = restaurant.inspections.reduce<
+    Restaurant["inspections"][number] | undefined
+  >((latest, inspection) =>
+    !latest || inspection.date > latest.date ? inspection : latest,
+  undefined);
   const story = buildStorySoFar(restaurant);
 
   return (
@@ -46,14 +55,19 @@ export default function RestaurantProfile({
                 id="official-inspection-heading"
                 className="text-[11px] font-black uppercase tracking-[0.16em] text-moss"
               >
-                Official inspection data
+                {synthetic ? "Fictional demo data" : "Official inspection data"}
               </p>
               <div className="mt-3 flex flex-wrap items-end gap-6">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wide text-ink/65">
-                    Current grade
+                    {synthetic ? "Example grade" : "Latest grade in Sano’s extract"}
                   </p>
                   <MarkerGrade grade={restaurant.grade} size="lg" className="mt-2" />
+                  {latestInspection ? (
+                    <p className="mt-2 text-sm text-ink/75">
+                      Latest cycle: {formatDate(latestInspection.date)}
+                    </p>
+                  ) : null}
                 </div>
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wide text-ink/65">
@@ -73,8 +87,17 @@ export default function RestaurantProfile({
                 </div>
               </div>
               <p className="mt-3 text-xs leading-5 text-ink/65">
-                Sourced from NYC DOHMH public inspection records. Not real-time.
+                {synthetic
+                  ? "This example uses fictional inspection records."
+                  : source === "bundled"
+                    ? "NYC DOHMH public inspection records from Sano’s bundled extract."
+                    : "NYC DOHMH public inspection records from Sano’s database extract."}
               </p>
+              {latestInspection ? (
+                <a href="#inspection-evidence-heading" className="mt-2 inline-block text-sm font-bold text-moss underline">
+                  View inspection evidence
+                </a>
+              ) : null}
             </section>
 
             <section
@@ -144,6 +167,11 @@ export default function RestaurantProfile({
 
           <div className="flex min-w-0 flex-col gap-5">
             <TrustTimeline inspections={restaurant.inspections} />
+            <InspectionEvidence
+              restaurantId={restaurant.id}
+              inspections={restaurant.inspections}
+              synthetic={synthetic}
+            />
             <Alternatives restaurant={restaurant} />
           </div>
         </div>

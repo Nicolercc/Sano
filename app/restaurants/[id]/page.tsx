@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import RestaurantProfile from "@/components/RestaurantProfile";
-import { getRestaurantForApp, restaurants } from "@/lib/server/restaurants";
+import { getRestaurantProfileRecord, restaurants } from "@/lib/server/restaurants";
 
 type RestaurantPageProps = {
   params: {
@@ -15,11 +15,11 @@ export function generateStaticParams() {
 export const dynamicParams = true;
 
 export default async function RestaurantPage({ params }: RestaurantPageProps) {
-  const restaurant = await getRestaurantForApp(params.id);
+  const record = await getRestaurantProfileRecord(params.id);
 
-  if (!restaurant) {
+  if (!record) {
     notFound();
   }
 
-  return <RestaurantProfile restaurant={restaurant} />;
+  return <RestaurantProfile restaurant={record.restaurant} source={record.source} />;
 }

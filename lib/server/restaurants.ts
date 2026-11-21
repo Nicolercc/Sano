@@ -496,8 +496,27 @@ export async function listRestaurantsForApp(query: RestaurantQuery = {}) {
       );
 }
 
+export async function getRestaurantProfileRecord(id: string) {
+  const databaseRestaurant = await fetchSupabaseRestaurant(id);
+  if (databaseRestaurant) {
+    return { restaurant: databaseRestaurant, source: "database" as const };
+  }
+
+  const restaurant = getRestaurant(id);
+  if (!restaurant) {
+    return null;
+  }
+
+  return {
+    restaurant,
+    source: selectedDataSource.mode === "synthetic-demo-seed"
+      ? "synthetic" as const
+      : "bundled" as const
+  };
+}
+
 export async function getRestaurantForApp(id: string) {
-  return (await fetchSupabaseRestaurant(id)) ?? getRestaurant(id);
+  return (await getRestaurantProfileRecord(id))?.restaurant ?? null;
 }
 
 export async function getAlternativesForApp(restaurant: Restaurant) {

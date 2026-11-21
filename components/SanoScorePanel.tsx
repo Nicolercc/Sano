@@ -30,7 +30,7 @@ export default function SanoScorePanel({ restaurant }: SanoScorePanelProps) {
             id="inspection-reliability-heading"
             className="text-xs font-bold uppercase tracking-wide text-ink/65"
           >
-            Inspection reliability
+            Sano inspection reliability
           </h2>
           <p
             className={`mt-1 font-black leading-none ${
