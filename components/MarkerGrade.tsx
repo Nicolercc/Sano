@@ -6,6 +6,7 @@ type MarkerGradeProps = {
   className?: string;
   compactPending?: boolean;
   rotation?: number;
+  labelPrefix?: string;
 };
 
 const sizeClasses: Record<MarkerGradeSize, string> = {
@@ -43,7 +44,8 @@ export default function MarkerGrade({
   size = "md",
   className = "",
   compactPending = false,
-  rotation
+  rotation,
+  labelPrefix = "Official inspection grade"
 }: MarkerGradeProps) {
   const value = normalizedGrade(grade);
   const isPending = value.toLowerCase() === "pending";
@@ -60,8 +62,8 @@ export default function MarkerGrade({
         transform: `rotate(${tilt}deg)`,
         fontFamily: "var(--font-marker), ui-rounded, system-ui, sans-serif"
       }}
-      aria-label={`Official inspection grade ${value}`}
-      title={`Official inspection grade ${value}`}
+      aria-label={`${labelPrefix} ${value}`}
+      title={`${labelPrefix} ${value}`}
     >
       <span
         className="pointer-events-none absolute inset-0 rounded-[42%_58%_49%_51%/53%_44%_56%_47%] border-[3px] border-[#c22]"

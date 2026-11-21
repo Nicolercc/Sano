@@ -107,7 +107,7 @@ export function formatPopularityGap(
 /**
  * Plain-language profile narrative built only from existing restaurant fields.
  */
-export function buildStorySoFar(restaurant: Restaurant) {
+export function buildStorySoFar(restaurant: Restaurant, synthetic: boolean) {
   const inspectionCount = restaurant.inspections.length;
   const cycleLabel =
     inspectionCount === 1 ? "1 inspection cycle" : `${inspectionCount} inspection cycles`;
@@ -121,7 +121,10 @@ export function buildStorySoFar(restaurant: Restaurant) {
     restaurant.reviewCount
   );
 
-  const lead = `${restaurant.name} currently posts grade ${restaurant.grade}. Sano reads ${cycleLabel} on file (history depth: ${depth.toLowerCase()}).`;
+  const gradeContext = synthetic
+    ? `The fictional example shows grade ${restaurant.grade}.`
+    : `Sano’s ${formatDate(restaurant.dataAsOf)} extract shows grade ${restaurant.grade}.`;
+  const lead = `${gradeContext} It contains ${cycleLabel} (history depth: ${depth.toLowerCase()}).`;
 
   const standout = `What stands out: ${restaurant.sanoLabel}. The inspection trajectory reads as ${trajectory}.`;
 
@@ -137,7 +140,7 @@ export function buildStorySoFar(restaurant: Restaurant) {
     ? `Public popularity metadata is matched (${Number(restaurant.rating).toFixed(
         1
       )} rating · ${formatNumber(Number(restaurant.reviewCount))} reviews). Sano keeps consumer context visually separate from official inspection history.`
-    : "Consumer review data is unavailable for this record, so Sano keeps the profile focused on official inspection history.";
+    : "Consumer review data is unavailable for this record, so Sano keeps the profile focused on inspection history.";
 
   return {
     paragraphs: [lead, standout, reliabilityLine, explanation, popularityLine].filter(

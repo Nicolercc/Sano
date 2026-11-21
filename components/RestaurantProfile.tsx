@@ -23,7 +23,7 @@ export default function RestaurantProfile({
   >((latest, inspection) =>
     !latest || inspection.date > latest.date ? inspection : latest,
   undefined);
-  const story = buildStorySoFar(restaurant);
+  const story = buildStorySoFar(restaurant, synthetic);
 
   return (
     <main className="min-h-screen overflow-x-hidden bg-oat">
@@ -62,7 +62,12 @@ export default function RestaurantProfile({
                   <p className="text-xs font-bold uppercase tracking-wide text-ink/65">
                     {synthetic ? "Example grade" : "Latest grade in Sano’s extract"}
                   </p>
-                  <MarkerGrade grade={restaurant.grade} size="lg" className="mt-2" />
+                  <MarkerGrade
+                    grade={restaurant.grade}
+                    size="lg"
+                    className="mt-2"
+                    labelPrefix={synthetic ? "Example inspection grade" : undefined}
+                  />
                   {latestInspection ? (
                     <p className="mt-2 text-sm text-ink/75">
                       Latest cycle: {formatDate(latestInspection.date)}
